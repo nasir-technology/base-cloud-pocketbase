@@ -1,12 +1,13 @@
 FROM alpine:latest
 
-ARG PB_VERSION=0.23.4
+RUN apk add --no-cache ca-certificates unzip curl
 
-RUN apk add --no-cache unzip ca-certificates
+WORKDIR /pb
 
-ADD https://github.com/pocketbase/pocketbase/releases/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip /tmp/pb.zip
-RUN unzip /tmp/pb.zip -d /pb/
+RUN curl -L https://github.com/pocketbase/pocketbase/releases/download/v0.23.4/pocketbase_0.23.4_linux_amd64.zip -o pb.zip && unzip pb.zip && rm pb.zip && chmod +x pb
 
-EXPOSE 8090
+EXPOSE 8080
 
-CMD ["/pb/pocketbase", "serve", "--http=0.0.0.0:8090", "--dir=/pb/pb_data", "--publicDir=/pb/pb_public"]
+VOLUME ["/pb/pb_data"]
+
+CMD ["./pb", "serve", "--http=0.0.0.0:8080", "--dir=/pb/pb_data", "--publicDir=/pb/pb_public"]
